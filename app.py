@@ -473,6 +473,227 @@ COMPONENTS = {
 COMPONENT_ORDER = list(COMPONENTS.keys())
 
 # ============================================================================
+# SVG SCHEMATIC SYMBOLS
+# Clean, standard-style schematic diagrams for every component (replaces the
+# old ASCII-art symbols). Built the same safe way as the Logic Gates app:
+# every returned string is flattened to one line with flat() so Streamlit's
+# Markdown renderer never mis-parses an embedded blank line as the end of
+# the HTML block.
+# ============================================================================
+COMPONENT_COLORS = {
+    "Resistor": "#3b82f6",
+    "Capacitor": "#8b5cf6",
+    "Inductor": "#f59e0b",
+    "Diode": "#ef4444",
+    "LED": "#eab308",
+    "Transistor": "#14b8a6",
+    "Transformer": "#6366f1",
+    "Potentiometer": "#0ea5e9",
+    "Switch": "#22c55e",
+    "Fuse": "#dc2626",
+    "Thermistor": "#fb923c",
+    "LDR": "#a3e635",
+    "Voltage Regulator": "#0891b2",
+    "Operational Amplifier": "#ec4899",
+    "Integrated Circuit": "#7c3aed",
+    "Relay": "#059669",
+}
+
+
+def _lead(x1, y1, x2, y2):
+    return f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="#111827" stroke-width="4"/>'
+
+
+def draw_component_svg(name):
+    """Return a flattened, single-line SVG schematic symbol for a component."""
+    color = COMPONENT_COLORS.get(name, "#3b82f6")
+    open_tag = '<svg viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg" width="100%" height="170">'
+    close_tag = "</svg>"
+
+    if name == "Resistor":
+        body = f"""
+        {_lead(0, 70, 60, 70)}
+        <path d="M60,70 L72,45 L88,95 L104,45 L120,95 L136,45 L150,70"
+              fill="none" stroke="{color}" stroke-width="4" stroke-linejoin="round"/>
+        {_lead(150, 70, 220, 70)}
+        """
+
+    elif name == "Capacitor":
+        body = f"""
+        {_lead(0, 70, 95, 70)}
+        <line x1="95" y1="25" x2="95" y2="115" stroke="{color}" stroke-width="6"/>
+        <line x1="105" y1="25" x2="105" y2="115" stroke="{color}" stroke-width="6"/>
+        {_lead(105, 70, 220, 70)}
+        """
+
+    elif name == "Inductor":
+        body = f"""
+        {_lead(0, 70, 60, 70)}
+        <path d="M60,70 A10,20 0 0 1 80,70 A10,20 0 0 1 100,70 A10,20 0 0 1 120,70 A10,20 0 0 1 140,70 A10,20 0 0 1 150,70"
+              fill="none" stroke="{color}" stroke-width="4"/>
+        {_lead(150, 70, 220, 70)}
+        """
+
+    elif name == "Diode":
+        body = f"""
+        {_lead(0, 70, 60, 70)}
+        <path d="M60,35 L60,105 L130,70 Z" fill="{color}22" stroke="{color}" stroke-width="4" stroke-linejoin="round"/>
+        <line x1="130" y1="35" x2="130" y2="105" stroke="{color}" stroke-width="6"/>
+        {_lead(130, 70, 220, 70)}
+        """
+
+    elif name == "LED":
+        body = f"""
+        {_lead(0, 70, 60, 70)}
+        <path d="M60,35 L60,105 L130,70 Z" fill="{color}22" stroke="{color}" stroke-width="4" stroke-linejoin="round"/>
+        <line x1="130" y1="35" x2="130" y2="105" stroke="{color}" stroke-width="6"/>
+        {_lead(130, 70, 220, 70)}
+        <line x1="95" y1="25" x2="115" y2="5" stroke="{color}" stroke-width="3"/>
+        <polygon points="115,5 106,7 113,14" fill="{color}"/>
+        <line x1="115" y1="35" x2="135" y2="15" stroke="{color}" stroke-width="3"/>
+        <polygon points="135,15 126,17 133,24" fill="{color}"/>
+        """
+
+    elif name == "Transistor":
+        body = f"""
+        <circle cx="110" cy="70" r="45" fill="none" stroke="{color}" stroke-width="3"/>
+        {_lead(0, 70, 90, 70)}
+        <line x1="90" y1="45" x2="90" y2="95" stroke="{color}" stroke-width="5"/>
+        <line x1="90" y1="55" x2="140" y2="30" stroke="{color}" stroke-width="4"/>
+        <line x1="140" y1="30" x2="140" y2="10" stroke="{color}" stroke-width="4"/>
+        <line x1="90" y1="85" x2="140" y2="110" stroke="{color}" stroke-width="4"/>
+        <line x1="140" y1="110" x2="140" y2="130" stroke="{color}" stroke-width="4"/>
+        <polygon points="140,110 122,100 126,114" fill="{color}"/>
+        <text x="145" y="14" font-size="14" font-weight="bold" fill="#111827">C</text>
+        <text x="94" y="63" font-size="14" font-weight="bold" fill="#111827">B</text>
+        <text x="145" y="134" font-size="14" font-weight="bold" fill="#111827">E</text>
+        """
+
+    elif name == "Transformer":
+        body = f"""
+        {_lead(0, 40, 65, 40)}
+        {_lead(0, 100, 65, 100)}
+        <path d="M65,40 A12,15 0 0 1 65,70 A12,15 0 0 1 65,100"
+              fill="none" stroke="{color}" stroke-width="4"/>
+        <line x1="100" y1="25" x2="100" y2="115" stroke="{color}" stroke-width="4"/>
+        <line x1="108" y1="25" x2="108" y2="115" stroke="{color}" stroke-width="4"/>
+        <path d="M155,40 A12,15 0 0 0 155,70 A12,15 0 0 0 155,100"
+              fill="none" stroke="{color}" stroke-width="4"/>
+        {_lead(155, 40, 220, 40)}
+        {_lead(155, 100, 220, 100)}
+        <text x="72" y="20" font-size="13" font-weight="bold" fill="#111827">Primary</text>
+        <text x="118" y="20" font-size="13" font-weight="bold" fill="#111827">Secondary</text>
+        """
+
+    elif name == "Potentiometer":
+        body = f"""
+        {_lead(0, 70, 60, 70)}
+        <path d="M60,70 L72,45 L88,95 L104,45 L120,95 L136,45 L150,70"
+              fill="none" stroke="{color}" stroke-width="4" stroke-linejoin="round"/>
+        {_lead(150, 70, 220, 70)}
+        <line x1="105" y1="115" x2="105" y2="55" stroke="{color}" stroke-width="4"/>
+        <polygon points="105,55 97,68 113,68" fill="{color}"/>
+        {_lead(105, 115, 105, 130)}
+        """
+
+    elif name == "Switch":
+        body = f"""
+        {_lead(0, 70, 55, 70)}
+        <circle cx="58" cy="70" r="5" fill="{color}"/>
+        <line x1="58" y1="70" x2="140" y2="42" stroke="{color}" stroke-width="4"/>
+        <circle cx="150" cy="70" r="5" fill="{color}"/>
+        {_lead(150, 70, 220, 70)}
+        """
+
+    elif name == "Fuse":
+        body = f"""
+        {_lead(0, 70, 55, 70)}
+        <rect x="55" y="50" width="110" height="40" rx="20" fill="{color}22" stroke="{color}" stroke-width="4"/>
+        <line x1="60" y1="70" x2="160" y2="70" stroke="{color}" stroke-width="3"/>
+        {_lead(165, 70, 220, 70)}
+        """
+
+    elif name == "Thermistor":
+        body = f"""
+        {_lead(0, 70, 60, 70)}
+        <path d="M60,70 L72,50 L88,90 L104,50 L120,90 L136,50 L150,70"
+              fill="none" stroke="{color}" stroke-width="4" stroke-linejoin="round"/>
+        {_lead(150, 70, 220, 70)}
+        <line x1="55" y1="105" x2="165" y2="35" stroke="{color}" stroke-width="3"/>
+        <text x="168" y="30" font-size="15" font-weight="bold" fill="#111827">t°</text>
+        """
+
+    elif name == "LDR":
+        body = f"""
+        {_lead(0, 70, 45, 70)}
+        <circle cx="110" cy="70" r="55" fill="none" stroke="{color}" stroke-width="3"/>
+        <path d="M65,70 L77,52 L93,88 L109,52 L125,88 L141,52 L155,70"
+              fill="none" stroke="{color}" stroke-width="4" stroke-linejoin="round"/>
+        {_lead(175, 70, 220, 70)}
+        <line x1="85" y1="15" x2="70" y2="0" stroke="{color}" stroke-width="3"/>
+        <polygon points="70,0 74,10 80,4" fill="{color}"/>
+        <line x1="110" y1="10" x2="110" y2="-6" stroke="{color}" stroke-width="3"/>
+        <polygon points="110,-6 105,4 115,4" fill="{color}"/>
+        """
+
+    elif name == "Voltage Regulator":
+        body = f"""
+        {_lead(0, 55, 60, 55)}
+        <rect x="60" y="25" width="100" height="60" rx="8" fill="{color}22" stroke="{color}" stroke-width="4"/>
+        <text x="75" y="60" font-size="16" font-weight="bold" fill="#111827">REG</text>
+        {_lead(160, 55, 220, 55)}
+        {_lead(110, 85, 110, 130)}
+        <text x="10" y="45" font-size="13" font-weight="bold" fill="#111827">IN</text>
+        <text x="175" y="45" font-size="13" font-weight="bold" fill="#111827">OUT</text>
+        <text x="115" y="128" font-size="13" font-weight="bold" fill="#111827">GND</text>
+        """
+
+    elif name == "Operational Amplifier":
+        body = f"""
+        {_lead(0, 45, 55, 45)}
+        {_lead(0, 95, 55, 95)}
+        <path d="M55,20 L55,120 L150,70 Z" fill="{color}22" stroke="{color}" stroke-width="4" stroke-linejoin="round"/>
+        {_lead(150, 70, 220, 70)}
+        <text x="65" y="50" font-size="18" font-weight="bold" fill="#111827">+</text>
+        <text x="65" y="100" font-size="18" font-weight="bold" fill="#111827">−</text>
+        """
+
+    elif name == "Integrated Circuit":
+        body = f"""
+        <rect x="60" y="30" width="100" height="80" rx="4" fill="{color}22" stroke="{color}" stroke-width="4"/>
+        <path d="M95,30 A15,15 0 0 0 125,30" fill="none" stroke="{color}" stroke-width="3"/>
+        <text x="88" y="78" font-size="16" font-weight="bold" fill="#111827">IC</text>
+        {_lead(0, 45, 60, 45)}
+        {_lead(0, 70, 60, 70)}
+        {_lead(0, 95, 60, 95)}
+        {_lead(160, 45, 220, 45)}
+        {_lead(160, 70, 220, 70)}
+        {_lead(160, 95, 220, 95)}
+        """
+
+    elif name == "Relay":
+        body = f"""
+        {_lead(0, 40, 40, 40)}
+        {_lead(0, 100, 40, 100)}
+        <path d="M40,40 A8,15 0 0 1 40,70 A8,15 0 0 1 40,100"
+              fill="none" stroke="{color}" stroke-width="4"/>
+        <rect x="55" y="15" width="8" height="110" fill="{color}"/>
+        <line x1="80" y1="35" x2="80" y2="105" stroke="{color}" stroke-width="1.5" stroke-dasharray="4,4"/>
+        <circle cx="120" cy="70" r="5" fill="{color}"/>
+        <line x1="120" y1="70" x2="180" y2="45" stroke="{color}" stroke-width="4"/>
+        <circle cx="185" cy="70" r="5" fill="{color}"/>
+        {_lead(100, 70, 120, 70)}
+        {_lead(185, 70, 220, 70)}
+        """
+
+    else:
+        body = ""
+
+    return flat(open_tag + body + close_tag)
+
+
+
+# ============================================================================
 # INTERACTIVE RENDER FUNCTIONS
 # Each function draws its own widgets + results. key_prefix keeps widget
 # keys unique when the same component is rendered on more than one page.
@@ -943,7 +1164,7 @@ elif page.startswith("🔧"):
         with st.expander(f"**{name}** — {c['desc']}", expanded=False):
             col1, col2 = st.columns([1, 1.3])
             with col1:
-                st.markdown(f'<div class="symbol-box">{c["symbol"]}</div>', unsafe_allow_html=True)
+                st.markdown(f'<div class="symbol-box">{draw_component_svg(name)}</div>', unsafe_allow_html=True)
                 st.markdown(f"**Type:** {c['type']}")
                 st.markdown(f"**Main Function:** {c['function']}")
                 st.markdown(f"**Unit:** {c['unit']}")
@@ -1020,7 +1241,7 @@ elif page.startswith("🎛️"):
     col_symbol, col_calc = st.columns([1, 1.6])
     with col_symbol:
         st.markdown("##### 🔷 Symbol")
-        st.markdown(f'<div class="symbol-box">{c["symbol"]}</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="symbol-box">{draw_component_svg(sel)}</div>', unsafe_allow_html=True)
         st.markdown(f"**Type:** {c['type']}")
     with col_calc:
         CALC_RENDERERS[c["calc_key"]](key_prefix=f"sim_{sel}")
